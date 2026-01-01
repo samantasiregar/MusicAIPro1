@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mode Manual - MusicAI Pro</title>
+    <meta name="description" content="Mode manual untuk kontrol penuh produksi musik dengan AI">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1a1f36">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MusicAI Pro">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1a1f36;
+            --secondary: #00d4ff;
+            --accent: #ffb347;
+            --background: #2d3748;
+            --text: #f7fafc;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .jetbrains {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+        
+        .glow-button {
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .glow-button:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(20px);
+            background: rgba(26, 31, 54, 0.9);
+        }
+        
+        .step-indicator {
+            position: relative;
+        }
+        
+        .step-indicator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -20px;
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(to right, var(--secondary), var(--accent));
+            transform: translateY(-50%);
+        }
+        
+        .step-indicator:last-child::after {
+            display: none;
+        }
+        
+        .step-active {
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        .step-completed {
+            background: linear-gradient(45deg, #10b981, #059669);
+        }
+        
+        .preview-player {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 179, 71, 0.1));
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .waveform-display {
+            height: 100px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .control-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+        }
+        
+        .parameter-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #374151;
+            outline: none;
+        }
+        
+        .parameter-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        
+        .parameter-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        
+        .artwork-canvas {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border: 2px dashed #374151;
+            border-radius: 12px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .artwork-template {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+        
+        .artwork-template:hover {
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .step-indicator::after {
+                display: none;
+            }
+            
+            .manual-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-blur border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="orbitron text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-400">
+                        MusicAI Pro
+                    </div>
+                    <span class="text-gray-400">• Mode Manual</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition-colors">← Kembali</a>
+                    <button onclick="saveProject()" class="text-gray-300 hover:text-white transition-colors">Simpan Proyek</button>
+                    <button onclick="exportProject()" class="glow-button px-4 py-2 rounded-full text-white font-medium">
+                        Export Audio
+                    </button>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Steps -->
+    <section class="pt-20 pb-8 bg-gradient-to-b from-gray-900 to-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-center space-x-8 py-8 overflow-x-auto">
+                <div class="step-indicator step-active w-12 h-12 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
+                    1
+                </div>
+                <div class="step-indicator w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 font-bold flex-shrink-0">
+                    2
+                </div>
+                <div class="step-indicator w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 font-bold flex-shrink-0">
+                    3
+                </div>
+                <div class="step-indicator w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 font-bold flex-shrink-0">
+                    4
+                </div>
+                <div class="step-indicator w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 font-bold flex-shrink-0">
+                    5
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <h1 class="orbitron text-4xl lg:text-5xl font-bold mb-4">
+                    Mode Produksi Manual
+                </h1>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Kontrol penuh atas setiap aspek produksi musik Anda dengan AI assistance yang cerdas.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Production Interface -->
+    <section class="py-8 bg-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="manual-grid grid lg:grid-cols-3 gap-8">
+                <!-- Left Panel - Controls -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Music Parameters -->
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-6 flex items-center">
+                            🎵 Parameter Musik
+                        </h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-gray-400 mb-2">Genre</label>
+                                <select id="genre-select" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                    <option value="pop">Pop Indonesia</option>
+                                    <option value="dangdut">Dangdut Modern</option>
+                                    <option value="hiphop">Hip-Hop/Rap</option>
+                                    <option value="rock">Rock Alternatif</option>
+                                    <option value="electronic">Electronic/Dance</option>
+                                    <option value="jazz">Jazz</option>
+                                    <option value="folk">Folk/Acoustic</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Tempo (BPM)</label>
+                                <input type="range" id="tempo-slider" min="60" max="180" value="120" class="parameter-slider w-full">
+                                <div class="flex justify-between text-sm text-gray-500 mt-1">
+                                    <span>60</span>
+                                    <span id="tempo-value" class="orbitron font-bold text-blue-400">120</span>
+                                    <span>180</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Key</label>
+                                <select id="key-select" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                    <option value="C">C Major</option>
+                                    <option value="D">D Major</option>
+                                    <option value="E">E Major</option>
+                                    <option value="F">F Major</option>
+                                    <option value="G">G Major</option>
+                                    <option value="A">A Major</option>
+                                    <option value="B">B Major</option>
+                                    <option value="Cm">C Minor</option>
+                                    <option value="Dm">D Minor</option>
+                                    <option value="Em">E Minor</option>
+                                    <option value="Fm">F Minor</option>
+                                    <option value="Gm">G Minor</option>
+                                    <option value="Am">A Minor</option>
+                                    <option value="Bm">B Minor</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Mood</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button class="mood-btn bg-gray-800 hover:bg-blue-600 border border-gray-600 rounded-lg px-3 py-2 text-sm transition-colors" data-mood="happy">
+                                        😊 Ceria
+                                    </button>
+                                    <button class="mood-btn bg-gray-800 hover:bg-blue-600 border border-gray-600 rounded-lg px-3 py-2 text-sm transition-colors" data-mood="romantic">
+                                        💕 Romantis
+                                    </button>
+                                    <button class="mood-btn bg-gray-800 hover:bg-blue-600 border border-gray-600 rounded-lg px-3 py-2 text-sm transition-colors" data-mood="sad">
+                                        😢 Sedih
+                                    </button>
+                                    <button class="mood-btn bg-gray-800 hover:bg-blue-600 border border-gray-600 rounded-lg px-3 py-2 text-sm transition-colors" data-mood="energetic">
+                                        ⚡ Enerjik
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Instruments</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="instrument-checkbox" value="piano" checked class="text-blue-500">
+                                        <span>🎹 Piano</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="instrument-checkbox" value="guitar" checked class="text-blue-500">
+                                        <span>🎸 Guitar</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="instrument-checkbox" value="bass" checked class="text-blue-500">
+                                        <span>🎸 Bass</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="instrument-checkbox" value="drums" checked class="text-blue-500">
+                                        <span>🥁 Drums</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="instrument-checkbox" value="synth" class="text-blue-500">
+                                        <span>🎛️ Synth</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Lyric Generator -->
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-6 flex items-center">
+                            ✍️ Generator Lirik
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-400 mb-2">Tema Lirik</label>
+                                <select id="lyric-theme-manual" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                    <option value="love">Cinta dan Percintaan</option>
+                                    <option value="motivation">Motivasi dan Semangat</option>
+                                    <option value="heartbreak">Patah Hati</option>
+                                    <option value="friendship">Persahabatan</option>
+                                    <option value="dreams">Cita-cita dan Impian</option>
+                                    <option value="nature">Alam dan Lingkungan</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Gaya Bahasa</label>
+                                <select id="lyric-style-manual" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                    <option value="modern">Bahasa Indonesia Modern</option>
+                                    <option value="poetic">Puitis dan Mendalam</option>
+                                    <option value="casual">Santai dan Remaja</option>
+                                    <option value="formal">Formal dan Elegan</option>
+                                    <option value="regional">Dialek Lokal</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Jumlah Baris</label>
+                                <input type="range" id="lyric-lines" min="8" max="32" value="16" class="parameter-slider w-full">
+                                <div class="flex justify-between text-sm text-gray-500 mt-1">
+                                    <span>8</span>
+                                    <span id="lines-value" class="orbitron font-bold text-blue-400">16</span>
+                                    <span>32</span>
+                                </div>
+                            </div>
+                            
+                            <button onclick="generateManualLyrics()" class="w-full glow-button py-3 rounded-lg font-semibold">
+                                🎵 Generate Lirik
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Center Panel - Preview & Timeline -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Audio Preview -->
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-6 flex items-center">
+                            🎧 Preview Audio
+                        </h3>
+                        
+                        <div class="preview-player p-6 rounded-lg mb-6">
+                            <div class="waveform-display mb-4" id="manual-waveform"></div>
+                            
+                            <div class="flex items-center justify-center space-x-4 mb-4">
+                                <button class="w-12 h-12 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center transition-colors">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                    </svg>
+                                </button>
+                                
+                                <button id="play-btn" class="w-16 h-16 glow-button rounded-full flex items-center justify-center text-2xl">
+                                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </button>
+                                
+                                <button class="w-12 h-12 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center transition-colors">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="text-center text-sm text-gray-400">
+                                <span id="current-time">0:00</span> / <span id="total-time">3:24</span>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <button onclick="generateMusicPreview()" class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold transition-colors">
+                                🎼 Generate Preview Musik
+                            </button>
+                            
+                            <button onclick="refineMusic()" class="w-full bg-yellow-600 hover:bg-yellow-700 py-3 rounded-lg font-semibold transition-colors">
+                                🔧 Refine Musik
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Lyrics Display -->
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-6 flex items-center">
+                            📄 Lirik Lagu
+                        </h3>
+                        
+                        <div id="lyrics-display" class="space-y-4 max-h-64 overflow-y-auto">
+                            <div class="text-center py-8">
+                                <div class="text-4xl mb-4">📝</div>
+                                <p class="text-gray-400">Generate lirik untuk melihat hasil di sini</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 space-y-2">
+                            <button onclick="editLyrics()" class="w-full bg-gray-700 hover:bg-gray-600 py-2 rounded-lg font-semibold transition-colors">
+                                ✏️ Edit Lirik
+                            </button>
+                            
+                            <button onclick="regenerateLyricsSection()" class="w-full bg-purple-600 hover:bg-purple-700 py-2 rounded-lg font-semibold transition-colors">
+                                🔄 Regenerate Bagian
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Panel - Artwork & Export -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Artwork Generator -->
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-6 flex items-center">
+                            🎨 Artwork Generator
+                        </h3>
+                        
+                        <div class="artwork-canvas mb-4" id="artwork-canvas">
+                            <div class="text-center">
+                                <div class="text-6xl mb-4">🖼️</div>
+                                <p class="text-gray-400">Artwork akan muncul di sini</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-400 mb-2">Tema Visual</label>
+                                <select id="artwork-theme" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                    <option value="abstract">Abstract Modern</option>
+                                    <option value="nature">Nature & Landscape</option>
+                                    <option value="urban">Urban & City</option>
+                                    <option value="fantasy">Fantasy & Magical</option>
+                                    <option value="minimalist">Minimalist</option>
+                                    <option value="vintage">Vintage Retro</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Color Palette</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <button class="color-palette w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 border-2 border-transparent hover:border-white transition-all" data-palette="cool"></button>
+                                    <button class="color-palette w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-yellow-500 border-2 border-transparent hover:border-white transition-all" data-palette="warm"></button>
+                                    <button class="color-palette w-12 h-12 rounded-lg bg-gradient-to-br from-green-500 to-blue-500 border-2 border-transparent hover:border-white transition-all" data-palette="nature"></button>
+                                    <button class="color-palette w-12 h-12 rounded-lg bg-gradient-to-br from-gray-800 to-gray-600 border-2 border-transparent hover:border-white transition-all" data-palette="monochrome"></button>
+                                </div>
+                            </div>
+                            
+                            <button onclick="generateArtwork()" class="w-full glow-button py-3 rounded-lg font-semibold">
+                                🎨 Generate Artwork
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Export Options -->
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-6 flex items-center">
+                            📤 Export & Distribusi
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-400 mb-2">Judul Lagu</label>
+                                <input type="text" id="song-title" placeholder="Masukkan judul lagu..." class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Nama Artis</label>
+                                <input type="text" id="artist-name" placeholder="Masukkan nama artis..." class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Platform Target</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="platform-checkbox" value="spotify" checked class="text-green-500">
+                                        <span class="flex items-center space-x-2">
+                                            <span class="text-green-400">🟢</span>
+                                            <span>Spotify</span>
+                                        </span>
+                                    </label>
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="platform-checkbox" value="apple" checked class="text-gray-500">
+                                        <span class="flex items-center space-x-2">
+                                            <span class="text-gray-400">⚪</span>
+                                            <span>Apple Music</span>
+                                        </span>
+                                    </label>
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="platform-checkbox" value="youtube" checked class="text-red-500">
+                                        <span class="flex items-center space-x-2">
+                                            <span class="text-red-400">🔴</span>
+                                            <span>YouTube Music</span>
+                                        </span>
+                                    </label>
+                                    <label class="flex items-center space-x-3">
+                                        <input type="checkbox" class="platform-checkbox" value="local" class="text-blue-500">
+                                        <span class="flex items-center space-x-2">
+                                            <span class="text-blue-400">🔵</span>
+                                            <span>Platform Lokal</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <button onclick="exportAudio()" class="w-full glow-button py-3 rounded-lg font-semibold">
+                                    🎵 Export Audio File
+                                </button>
+                                
+                                <button onclick="distributeToPlatforms()" class="w-full bg-green-600 hover:bg-green-700 py-3 rounded-lg font-semibold transition-colors">
+                                    🚀 Distribusi ke Platform
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-gray-900 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="orbitron text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-400 mb-4">
+                    MusicAI Pro
+                </div>
+                <p class="text-gray-400 mb-8">
+                    Mode Manual - Kontrol penuh atas kreativitas musik Anda.
+                </p>
+                <div class="text-gray-500 text-sm">
+                    © 2024 MusicAI Pro. All rights reserved. Powered by Suno AI API.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="manual-mode.js"></script>
+</body>
+</html>

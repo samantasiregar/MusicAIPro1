@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicAI Pro - Sistem Otomatisasi Musik Viral</title>
+    <meta name="description" content="Sistem otomatisasi musik profesional dengan AI untuk menciptakan lagu viral di pasar Indonesia">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1a1f36">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MusicAI Pro">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1a1f36;
+            --secondary: #00d4ff;
+            --accent: #ffb347;
+            --background: #2d3748;
+            --text: #f7fafc;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .jetbrains {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--background) 100%);
+            position: relative;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+        
+        .glow-button {
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .glow-button:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .mode-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .mode-card:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+        
+        .waveform-container {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .typing-cursor {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(20px);
+            background: rgba(26, 31, 54, 0.9);
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .production-timeline {
+            position: relative;
+        }
+        
+        .production-timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--secondary), var(--accent));
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 60px;
+            margin-bottom: 30px;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 12px;
+            top: 8px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--secondary);
+            border: 3px solid var(--primary);
+        }
+        
+        .earnings-card {
+            background: linear-gradient(135deg, rgba(255, 179, 71, 0.1), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(255, 179, 71, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-content {
+                padding: 2rem 1rem;
+            }
+            
+            .mode-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-blur border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="orbitron text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-400">
+                        MusicAI Pro
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#dashboard" class="text-gray-300 hover:text-white transition-colors">Dashboard</a>
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors">Fitur</a>
+                    <a href="#pricing" class="text-gray-300 hover:text-white transition-colors">Harga</a>
+                    <button class="glow-button px-6 py-2 rounded-full text-white font-medium">
+                        Mulai Gratis
+                    </button>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center pt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="hero-content">
+                    <h1 class="orbitron text-5xl lg:text-7xl font-black mb-6 leading-tight">
+                        <span class="text-white">BUAT</span><br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-400" id="typed-text"></span><br>
+                        <span class="text-white">DENGAN AI</span>
+                    </h1>
+                    
+                    <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                        Sistem otomatisasi musik profesional dengan AI canggih. Ciptakan 3-11 lagu viral per hari untuk pasar Indonesia dengan Suno AI API, distribusi otomatis, dan monetasi royalti.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 mb-12">
+                        <button class="glow-button px-8 py-4 rounded-full text-white font-semibold text-lg" onclick="startProduction()">
+                            🚀 Mulai Produksi Otomatis
+                        </button>
+                        <button class="glass-card px-8 py-4 rounded-full text-white font-semibold text-lg hover:bg-white/10 transition-all" onclick="openManualMode()">
+                            ⚙️ Mode Manual
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-8 text-center">
+                        <div>
+                            <div class="orbitron text-3xl font-bold text-blue-400">3-11</div>
+                            <div class="text-gray-400">Lagu/Hari</div>
+                        </div>
+                        <div>
+                            <div class="orbitron text-3xl font-bold text-yellow-400">100%</div>
+                            <div class="text-gray-400">Otomatis</div>
+                        </div>
+                        <div>
+                            <div class="orbitron text-3xl font-bold text-green-400">24/7</div>
+                            <div class="text-gray-400">Non-Stop</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <div class="glass-card p-8 rounded-2xl">
+                        <div class="waveform-container" id="waveform-viz"></div>
+                        <div class="mt-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-300">Status Produksi</span>
+                                <span class="text-green-400 font-semibold">● Aktif</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-300">Lagu Dihasilkan Hari Ini</span>
+                                <span class="orbitron text-xl font-bold text-blue-400" id="songs-today">7</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-300">Total Penghasilan</span>
+                                <span class="orbitron text-xl font-bold text-yellow-400">Rp 2.450.000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mode Selection -->
+    <section id="dashboard" class="py-20 bg-gradient-to-b from-gray-900 to-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="orbitron text-4xl lg:text-5xl font-bold mb-6">
+                    Pilih Mode Produksi
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Pilih antara mode otomatis untuk produksi massal atau mode manual untuk kontrol penuh kreativitas Anda.
+                </p>
+            </div>
+            
+            <div class="mode-grid grid lg:grid-cols-2 gap-8">
+                <!-- Mode Otomatis -->
+                <div class="mode-card glass-card p-8 rounded-2xl" onclick="selectMode('auto')">
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full flex items-center justify-center text-4xl">
+                            🤖
+                        </div>
+                        <h3 class="orbitron text-2xl font-bold mb-4">Mode Otomatis</h3>
+                        <p class="text-gray-400 mb-6">
+                            Produksi 3-11 lagu viral per hari tanpa intervensi manual. AI menganalisis tren pasar dan menciptakan lagu yang optimal.
+                        </p>
+                    </div>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-gray-300">Analisis tren pasar real-time</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-gray-300">Penulisan lirik otomatis</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-gray-300">Komposisi musik AI</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-gray-300">Artwork otomatis</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-gray-300">Distribusi ke semua platform</span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="orbitron text-3xl font-bold text-blue-400 mb-2">3-11</div>
+                        <div class="text-gray-400 mb-4">Lagu per hari</div>
+                        <button class="w-full glow-button py-3 rounded-xl font-semibold">
+                            Aktifkan Mode Otomatis
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Mode Manual -->
+                <div class="mode-card glass-card p-8 rounded-2xl" onclick="selectMode('manual')">
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-yellow-500 to-orange-400 rounded-full flex items-center justify-center text-4xl">
+                            🎛️
+                        </div>
+                        <h3 class="orbitron text-2xl font-bold mb-4">Mode Manual</h3>
+                        <p class="text-gray-400 mb-6">
+                            Kontrol penuh atas setiap aspek produksi. Sesuaikan parameter musik, lirik, dan artwork sesuai visi kreatif Anda.
+                        </p>
+                    </div>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                            <span class="text-gray-300">Kontrol parameter musik detail</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                            <span class="text-gray-300">Editor lirik kreatif</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                            <span class="text-gray-300">Studio artwork manual</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                            <span class="text-gray-300">Preview real-time</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                            <span class="text-gray-300">Kustomisasi distribusi</span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="orbitron text-3xl font-bold text-yellow-400 mb-2">∞</div>
+                        <div class="text-gray-400 mb-4">Kreativitas tak terbatas</div>
+                        <button class="w-full bg-gradient-to-r from-yellow-500 to-orange-500 py-3 rounded-xl font-semibold hover:shadow-lg transition-all">
+                            Buka Mode Manual
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Production Timeline -->
+    <section class="py-20 bg-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="orbitron text-4xl lg:text-5xl font-bold mb-6">
+                    Alur Produksi Otomatis
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Sistem AI kami bekerja 24/7 untuk menciptakan lagu viral dengan kualitas profesional.
+                </p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="production-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <h3 class="text-xl font-bold mb-2">1. Analisis Tren Pasar</h3>
+                        <p class="text-gray-400">AI menganalisis data streaming, social media, dan chart musik Indonesia untuk mengidentifikasi tren yang sedang viral.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <h3 class="text-xl font-bold mb-2">2. Penulisan Lirik</h3>
+                        <p class="text-gray-400">Generator lirik AI menciptakan lirik persuasif dan emosional dalam bahasa Indonesia yang sesuai dengan tren saat ini.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <h3 class="text-xl font-bold mb-2">3. Komposisi Musik</h3>
+                        <p class="text-gray-400">Suno AI API menciptakan melodi, harmoni, dan aransemen musik yang optimal berdasarkan analisis tren.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <h3 class="text-xl font-bold mb-2">4. Artwork Visual</h3>
+                        <p class="text-gray-400">AI menciptakan artwork album yang menarik secara visual dan sesuai dengan tema lagu yang dihasilkan.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <h3 class="text-xl font-bold mb-2">5. Distribusi Otomatis</h3>
+                        <p class="text-gray-400">Lagu didistribusikan secara otomatis ke Spotify, Apple Music, YouTube Music, dan platform lainnya.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <h3 class="text-xl font-bold mb-2">6. Monetasi Royalti</h3>
+                        <p class="text-gray-400">Royalti dari streaming dan download dikumpulkan dan ditransfer otomatis ke akun Anda setiap bulan.</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-4">Statistik Produksi Hari Ini</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-400">Lagu Dihasilkan</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                        <div class="w-3/4 h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full"></div>
+                                    </div>
+                                    <span class="orbitron font-bold">7/11</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-400">Dalam Antrian</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                        <div class="w-1/4 h-full bg-gradient-to-r from-yellow-500 to-orange-400 rounded-full"></div>
+                                    </div>
+                                    <span class="orbitron font-bold">4</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-400">Terkirim</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                        <div class="w-full h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full"></div>
+                                    </div>
+                                    <span class="orbitron font-bold">7</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="earnings-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-4">Penghasilan Bulan Ini</h3>
+                        <div class="text-center">
+                            <div class="orbitron text-4xl font-black text-yellow-400 mb-2">Rp 2.450.000</div>
+                            <div class="text-gray-400 mb-4">+15% dari bulan lalu</div>
+                            <div class="grid grid-cols-3 gap-4 text-sm">
+                                <div>
+                                    <div class="text-green-400 font-bold">Spotify</div>
+                                    <div class="text-gray-300">Rp 1.200.000</div>
+                                </div>
+                                <div>
+                                    <div class="text-blue-400 font-bold">Apple Music</div>
+                                    <div class="text-gray-300">Rp 800.000</div>
+                                </div>
+                                <div>
+                                    <div class="text-red-400 font-bold">YouTube</div>
+                                    <div class="text-gray-300">Rp 450.000</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gradient-to-b from-black to-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="orbitron text-4xl lg:text-5xl font-bold mb-6">
+                    Fitur Canggih
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Teknologi AI terkini untuk produksi musik profesional dengan kualitas studio.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="glass-card p-8 rounded-2xl hover:bg-white/10 transition-all">
+                    <div class="text-4xl mb-6">🧠</div>
+                    <h3 class="orbitron text-xl font-bold mb-4">AI Intelligence</h3>
+                    <p class="text-gray-400">Analisis tren pasar real-time dengan machine learning untuk menciptakan lagu yang sesuai dengan selera pendengar Indonesia.</p>
+                </div>
+                
+                <div class="glass-card p-8 rounded-2xl hover:bg-white/10 transition-all">
+                    <div class="text-4xl mb-6">🎵</div>
+                    <h3 class="orbitron text-xl font-bold mb-4">Suno AI API</h3>
+                    <p class="text-gray-400">Integrasi dengan Suno AI API terbaru untuk menghasilkan komposisi musik profesional dengan kualitas studio rekaman.</p>
+                </div>
+                
+                <div class="glass-card p-8 rounded-2xl hover:bg-white/10 transition-all">
+                    <div class="text-4xl mb-6">🎨</div>
+                    <h3 class="orbitron text-xl font-bold mb-4">Artwork Generator</h3>
+                    <p class="text-gray-400">AI menciptakan artwork album yang menarik secara visual dengan tema yang sesuai dengan mood dan gaya lagu.</p>
+                </div>
+                
+                <div class="glass-card p-8 rounded-2xl hover:bg-white/10 transition-all">
+                    <div class="text-4xl mb-6">🚀</div>
+                    <h3 class="orbitron text-xl font-bold mb-4">Distribusi Otomatis</h3>
+                    <p class="text-gray-400">Kirim lagu ke 50+ platform streaming termasuk Spotify, Apple Music, YouTube Music, dan platform lokal Indonesia.</p>
+                </div>
+                
+                <div class="glass-card p-8 rounded-2xl hover:bg-white/10 transition-all">
+                    <div class="text-4xl mb-6">💰</div>
+                    <h3 class="orbitron text-xl font-bold mb-4">Monetasi Otomatis</h3>
+                    <p class="text-gray-400">Royalti dikumpulkan dan ditransfer otomatis ke rekening Mandiri atau PayPal Anda setiap bulan dengan laporan detail.</p>
+                </div>
+                
+                <div class="glass-card p-8 rounded-2xl hover:bg-white/10 transition-all">
+                    <div class="text-4xl mb-6">📊</div>
+                    <h3 class="orbitron text-xl font-bold mb-4">Analytics Dashboard</h3>
+                    <p class="text-gray-400">Monitor performa lagu Anda dengan dashboard real-time yang menunjukkan stream, download, dan pendapatan dari setiap platform.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lyric Generator Demo -->
+    <section class="py-20 bg-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="orbitron text-4xl lg:text-5xl font-bold mb-6">
+                    Generator Lirik AI
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Ciptakan lirik persuasif dan emosional dalam bahasa Indonesia dengan AI yang memahami konteks budaya lokal.
+                </p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="space-y-6">
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-4">Parameter Lirik</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-400 mb-2">Tema Utama</label>
+                                <select id="lyric-theme" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                    <option value="love">Cinta dan Percintaan</option>
+                                    <option value="motivation">Motivasi dan Semangat</option>
+                                    <option value="heartbreak">Patah Hati</option>
+                                    <option value="friendship">Persahabatan</option>
+                                    <option value="dreams">Cita-cita dan Impian</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Gaya Bahasa</label>
+                                <select id="lyric-style" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                    <option value="modern">Bahasa Indonesia Modern</option>
+                                    <option value="poetic">Puitis dan Mendalam</option>
+                                    <option value="casual">Santai dan Remaja</option>
+                                    <option value="formal">Formal dan Elegan</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-2">Intensitas Emosi</label>
+                                <input type="range" id="emotion-intensity" min="1" max="10" value="7" class="w-full">
+                                <div class="flex justify-between text-sm text-gray-500 mt-1">
+                                    <span>Ringan</span>
+                                    <span>Sangat Kuat</span>
+                                </div>
+                            </div>
+                            
+                            <button onclick="generateLyrics()" class="w-full glow-button py-3 rounded-lg font-semibold">
+                                🎵 Generate Lirik
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card p-6 rounded-xl">
+                        <h3 class="orbitron text-xl font-bold mb-4">Statistik Lirik</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center">
+                                <div class="orbitron text-2xl font-bold text-blue-400">1.2K</div>
+                                <div class="text-gray-400 text-sm">Lirik Dihasilkan</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="orbitron text-2xl font-bold text-green-400">87%</div>
+                                <div class="text-gray-400 text-sm">Tingkat Viral</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6 rounded-xl">
+                    <h3 class="orbitron text-xl font-bold mb-4">Hasil Lirik</h3>
+                    <div id="lyrics-result" class="space-y-4">
+                        <div class="text-center py-12">
+                            <div class="text-6xl mb-4">🎤</div>
+                            <p class="text-gray-400">Klik "Generate Lirik" untuk menciptakan lirik dengan AI</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-gray-900 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="orbitron text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-400 mb-4">
+                    MusicAI Pro
+                </div>
+                <p class="text-gray-400 mb-8">
+                    Sistem otomatisasi musik profesional untuk menciptakan lagu viral di pasar Indonesia.
+                </p>
+                <div class="text-gray-500 text-sm">
+                    © 2024 MusicAI Pro. All rights reserved. Powered by Suno AI API.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50" onclick="toggleMobileMenu()"></div>
+        <div class="absolute top-0 right-0 w-64 h-full bg-gray-900 p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div class="orbitron text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-400">
+                    MusicAI Pro
+                </div>
+                <button onclick="toggleMobileMenu()" class="text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <nav class="space-y-4">
+                <a href="#dashboard" class="block text-gray-300 hover:text-white transition-colors py-2">Dashboard</a>
+                <a href="#features" class="block text-gray-300 hover:text-white transition-colors py-2">Fitur</a>
+                <a href="#pricing" class="block text-gray-300 hover:text-white transition-colors py-2">Harga</a>
+                <button class="w-full glow-button py-3 rounded-lg text-white font-semibold mt-4">
+                    Mulai Gratis
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

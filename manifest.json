@@ -1,0 +1,70 @@
+{
+  "name": "MusicAI Pro - Sistem Otomatisasi Musik Viral",
+  "short_name": "MusicAI Pro",
+  "description": "Sistem otomatisasi musik profesional dengan AI untuk menciptakan lagu viral di pasar Indonesia",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1f36",
+  "theme_color": "#00d4ff",
+  "orientation": "portrait-primary",
+  "categories": ["music", "productivity", "entertainment"],
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "resources/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "resources/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "resources/screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "resources/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mode Otomatis",
+      "short_name": "Otomatis",
+      "description": "Mulai produksi musik otomatis",
+      "url": "/?mode=auto",
+      "icons": [
+        {
+          "src": "resources/shortcut-auto.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Mode Manual",
+      "short_name": "Manual",
+      "description": "Buka mode produksi manual",
+      "url": "/manual-mode.html",
+      "icons": [
+        {
+          "src": "resources/shortcut-manual.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "scope": "/",
+  "id": "musicai-pro-pwa"
+}
